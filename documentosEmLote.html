@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificação de Documentos Assinados em Lote - DocZ</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            padding: 16px;
+            color: #1f3349;
+        }
+        .email-template {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            table-layout: fixed;
+            border-radius: 8px;
+            overflow: hidden;
+            color: #1f3349;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            background-color: #ffffff;
+        }
+        .email-header, .email-footer {
+            text-align: center;
+            padding: 42px 32px;
+            background: linear-gradient(135deg, #000a69 0%, #1a1a7e 100%);
+        }
+        .email-header img { max-height: 50px; max-width: 100%; display: block; margin: 0 auto; }
+        .email-main { padding: 32px 28px; }
+        .email-main, .email-content, .info-card { min-width: 0; max-width: 100%; }
+        .info-card { width: 100%; overflow: hidden; }
+        .details-table, .summary-table { table-layout: fixed; }
+        .details-table td, .summary-table th, .summary-table td {
+            overflow-wrap: anywhere;
+            word-wrap: break-word;
+        }
+        .summary-table th { width: 50%; }
+        .email-title-section { text-align: center; margin-bottom: 30px; }
+        .email-title {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 22px;
+            color: #1f3349;
+        }
+        .greeting { font-size: 15px; line-height: 1.6; }
+        .email-content { width: 100%; max-width: 100%; margin: 0 auto; }
+        .intro-text { font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+        .section-title {
+            color: #000a69;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            margin: 26px 0 12px;
+        }
+        .info-card {
+            border-radius: 12px;
+            padding: 22px 20px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            box-shadow: 0 2px 8px rgba(0,0,0,.04);
+        }
+        .details-table, .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .details-table td { padding: 7px 4px; vertical-align: top; line-height: 1.45; }
+        .details-table td:first-child { width: 118px; color: #475569; }
+        .details-table strong { color: #1f3349; }
+        .summary-table th {
+            background: #e9edf5;
+            color: #1f3349;
+            text-align: left;
+            font-weight: 700;
+            padding: 11px 10px;
+            border: 1px solid #d7deea;
+        }
+        .summary-table td {
+            padding: 12px 10px;
+            border: 1px solid #d7deea;
+            background: #ffffff;
+            font-size: 14px;
+        }
+        .status-signed { color: #167044; font-weight: 700; }
+        .status-pending { color: #9a5b00; font-weight: 700; }
+        .notice {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #475569;
+            margin-top: 24px;
+        }
+        .footer-content { max-width: 520px; margin: 0 auto; }
+        .footer-content img { width: 110px; max-width: 100%; display: block; margin: 0 auto 8px; }
+        .footer-divider { width: 80px; height: 1px; margin: 10px auto 14px; background: rgba(255,255,255,.25); }
+        .footer-text { text-align: center; color: rgba(255,255,255,.82); font-size: 12px; line-height: 1.7; }
+        .footer-text strong { color: #ffffff; }
+        .footer-contact { color: #ffffff; text-decoration: none; display: inline-block; margin-top: 10px; font-size: 13px; }
+        @media screen and (max-width: 480px) {
+            body { padding: 0 !important; }
+            .email-template { width: 100% !important; max-width: 100% !important; border-radius: 0; }
+            .email-header { padding: 26px 20px !important; }
+            .email-header img { max-height: 36px !important; }
+            .email-main { padding: 24px 16px !important; }
+            .email-content { width: 100% !important; }
+            .info-card { width: 100% !important; padding: 14px 10px !important; margin-left: 0 !important; margin-right: 0 !important; }
+            .summary-table th, .summary-table td { font-size: 11px !important; overflow-wrap: anywhere; }
+            .email-title { font-size: 20px !important; }
+            .info-card { padding: 17px 14px !important; }
+            .details-table, .summary-table { font-size: 12px !important; }
+            .details-table td:first-child { width: 105px; }
+            .summary-table th, .summary-table td { padding: 9px 7px !important; }
+            .email-footer { padding: 30px 20px !important; }
+            .footer-text { font-size: 11px !important; }
+        }
+        @media (prefers-color-scheme: dark) {
+            .email-template { background: #0f172a; color: #e2e8f0; }
+            .email-main, .email-title { color: #e2e8f0; }
+            .info-card { background: #1e293b; border-color: #475569; }
+            .details-table td:first-child, .details-table strong { color: #e2e8f0; }
+            .summary-table th { background: #334155; color: #ffffff; border-color: #475569; }
+            .summary-table td { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+            .section-title { color: #aab8ff; }
+            .notice { color: #cbd5e1; }
+            .email-header, .email-footer { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-template">
+        <header class="email-header">
+            <img src="Logo-docz.png" alt="DocZ">
+        </header>
+
+        <main class="email-main">
+            <div class="email-title-section">
+                <h1 class="email-title">Notificação de Documentos Assinados em Lote</h1>
+                <p class="greeting">Prezado(a),</p>
+            </div>
+
+            <div class="email-content">
+                <p class="intro-text">
+                    A relação de status dos arquivos para os quais foram solicitadas assinaturas em
+                    <strong>{{data_hora_solicitacao}}</strong> está apresentada a seguir.
+                    Para mais detalhes, consulte o documento anexo, que apresenta os status de forma analítica.
+                </p>
+
+                <h2 class="section-title">DADOS DOS OBJETOS</h2>
+                <div class="info-card">
+                    <table class="details-table" role="presentation">
+                        <tr><td><strong>Cliente:</strong></td><td>{{cliente}}</td></tr>
+                        <tr><td><strong>Projeto:</strong></td><td>{{projeto}}</td></tr>
+                        <tr><td><strong>Usuário:</strong></td><td>{{usuario}}</td></tr>
+                        <tr><td><strong>Certificado:</strong></td><td>{{certificado}}</td></tr>
+                    </table>
+                </div>
+
+                <h2 class="section-title">DOCUMENTOS ASSINADOS</h2>
+                <div class="info-card">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Quantidade de Documentos</th>
+                                <th>Quantidade de Arquivos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="status-signed">{{quantidade_documentos_assinados}}</td>
+                                <td>{{quantidade_arquivos_assinados}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2 class="section-title">DOCUMENTOS NÃO ASSINADOS</h2>
+                <div class="info-card">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Quantidade de Documentos</th>
+                                <th>Quantidade de Arquivos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="status-pending">{{quantidade_documentos_nao_assinados}}</td>
+                                <td>{{quantidade_arquivos_nao_assinados}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                
+            </div>
+        </main>
+
+        <footer class="email-footer">
+            <div class="footer-content">
+                <img src="logo-sosdocs-branca.png" alt="SOS Docs">
+                <div class="footer-divider"></div>
+                <p class="footer-text">
+                    Este é um e-mail de notificação e não deve ser respondido.<br>
+                    E-mail criado eletronicamente por
+                    <strong>SOS TECNOLOGIA E GESTÃO DA INFORMAÇÃO</strong>,
+                    em {{data_criacao}}, às {{hora_criacao}}, conforme horário oficial de Brasília.
+                </p>
+                <a href="mailto:suporte@sosdocs.com" class="footer-contact">suporte@sosdocs.com</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
